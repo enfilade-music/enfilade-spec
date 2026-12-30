@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: enfilade API
-  version: 0.1.0-draft
+  version: 0.5.0
   description: >
     Canonical HTTP API for enfilade, an open-source self-hosted music streaming platform.
-    Milestone 1 covers health probes, server metadata, and RFC 9457 error conventions.
+    Covers health probes, auth/devices, storage locations (local/webdav/s3), catalog, FTS5 search,
+    artwork, streaming/transcoding, playlists, playback history, and scan jobs.
   license:
     name: Apache-2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
@@ -175,6 +176,147 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+
+  /api/v1/storage-locations:
+    get:
+      operationId: listStorageLocations
+      summary: List configured storage locations (secrets never returned)
+      tags: [storage]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Storage location list } }
+    post:
+      operationId: createStorageLocation
+      summary: Register a local, webdav, or s3 storage location (remote secrets encrypted at rest)
+      tags: [storage]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Created storage location }
+        "400":
+          description: Validation error (including missing ENFILADE_MASTER_KEY for remote secrets)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/storage-locations/{id}:
+    get:
+      operationId: getStorageLocation
+      summary: Get storage location details
+      tags: [storage]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Storage location detail } }
+
+  /api/v1/storage-locations/{id}/test:
+    post:
+      operationId: testStorageLocation
+      summary: Probe storage connectivity and return detected capabilities
+      tags: [storage]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Provider healthy with capabilities }
+        "503":
+          description: Provider unavailable or credentials expired
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  /api/v1/storage-locations/{id}/scan:
+    post:
+      operationId: scanStorageLocation
+      summary: Run an incremental scan for a storage location
+      tags: [storage]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Scan job result } }
+
+  /api/v1/artists:
+    get:
+      operationId: listArtists
+      summary: List artists (cursor paginated)
+      tags: [catalog]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Artist page } }
+
+  /api/v1/albums:
+    get:
+      operationId: listAlbums
+      summary: List albums (cursor paginated)
+      tags: [catalog]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Album page } }
+
+  /api/v1/albums/{id}:
+    get:
+      operationId: getAlbum
+      summary: Get album detail and ordered tracks
+      tags: [catalog]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Album detail } }
+
+  /api/v1/tracks:
+    get:
+      operationId: listTracks
+      summary: List tracks (cursor paginated)
+      tags: [catalog]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Track page } }
+
+  /api/v1/tracks/{id}:
+    get:
+      operationId: getTrack
+      summary: Get logical track detail and linked physical MusicFile copies
+      tags: [catalog]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Track detail } }
+
+  /api/v1/tracks/{id}/overrides:
+    patch:
+      operationId: updateTrackOverrides
+      summary: Apply manual metadata overrides preserved across rescans
+      tags: [catalog]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Updated track } }
+
+  /api/v1/search:
+    get:
+      operationId: searchCatalog
+      summary: Full-text search across tracks, albums, artists, composers, and genres
+      tags: [search]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer } }
+      responses: { "200": { description: Search results } }
+
+  /api/v1/artwork/{id}:
+    get:
+      operationId: getArtwork
+      summary: Retrieve cached artwork with strong ETag
+      tags: [artwork]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Artwork image bytes } }
+
+  /api/v1/jobs:
+    get:
+      operationId: listJobs
+      summary: List recent scan jobs
+      tags: [jobs]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Scan job list } }
+
+  /api/v1/jobs/{id}:
+    get:
+      operationId: getJob
+      summary: Get scan job status and unsupported_files diagnostics
+      tags: [jobs]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Scan job detail } }
 
   /api/v1/tracks/{id}/stream-info:
     get:

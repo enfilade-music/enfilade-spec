@@ -11,4 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate OpenAPI syntax (YAML)
-        run: python3 -c "import yaml, sys; yaml.safe_load(open('openapi/enfilade-v1.yaml'))"
+        run: python3 -c "import yaml; yaml.safe_load(open('openapi/enfilade-v1.yaml'))"
+      - name: Lint OpenAPI with Spectral
+        uses: stoplightio/spectral-action@v0.8.11
+        with:
+          file_glob: "openapi/enfilade-v1.yaml"
+          spectral_ruleset: ".spectral.yaml"

@@ -228,7 +228,7 @@ paths:
       tags: [storage]
       security: [{ bearerAuth: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      responses: { "200": { description: Scan job result } }
+      responses: { "202": { description: Scan job accepted and running in background } }
 
   /api/v1/artists:
     get:

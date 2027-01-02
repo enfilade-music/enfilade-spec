@@ -492,6 +492,25 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses: { "200": { description: Updated playlist } }
 
+  /api/v1/playlists/smart/never-played:
+    get:
+      operationId: listNeverPlayed
+      summary: List active tracks the authenticated user has never played
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Smart playlist items } }
+
+  /api/v1/playlists/smart/by-year:
+    get:
+      operationId: listTracksByYear
+      summary: List active tracks released within an optional [from, to] year range
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: integer } }
+        - { name: to, in: query, required: false, schema: { type: integer } }
+      responses: { "200": { description: Smart playlist items } }
+
   /api/v1/playback/events:
     post:
       operationId: recordPlaybackEvent

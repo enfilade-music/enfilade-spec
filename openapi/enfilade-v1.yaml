@@ -525,6 +525,30 @@ paths:
       responses:
         "200": { description: Downloadable playback history backup }
 
+  /api/v1/playback/listenbrainz:
+    get:
+      operationId: getListenBrainzStatus
+      summary: Get the authenticated user's ListenBrainz link status
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: ListenBrainz status (never includes token) } }
+    put:
+      operationId: setListenBrainzAccount
+      summary: Link or update the authenticated user's ListenBrainz user token
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Updated ListenBrainz status }
+        "400": { description: Invalid request body or missing token }
+        "503": { description: Server secret encryption unavailable }
+    delete:
+      operationId: deleteListenBrainzAccount
+      summary: Unlink the authenticated user's ListenBrainz account
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { description: Unlinked }
+
   /api/v1/playback/lastfm:
     get:
       operationId: getLastFMStatus

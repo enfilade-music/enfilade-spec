@@ -549,6 +549,22 @@ paths:
       responses:
         "204": { description: Unlinked }
 
+  /api/v1/playback/listenbrainz/flush:
+    post:
+      operationId: flushListenBrainz
+      summary: Flush pending ListenBrainz listens for the authenticated user
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Flush summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrobbleFlushResult"
+        "502": { description: Upstream ListenBrainz request failed }
+        "503": { description: User has not linked a ListenBrainz token }
+
   /api/v1/playback/lastfm:
     get:
       operationId: getLastFMStatus

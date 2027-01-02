@@ -457,6 +457,23 @@ paths:
       security: [{ bearerAuth: [] }]
       responses: { "200": { description: Playback history page } }
 
+  /api/v1/playback/history/export:
+    get:
+      operationId: exportPlaybackHistory
+      summary: Export the authenticated user's full playback history as JSON or CSV
+      tags: [playback]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [json, csv]
+            default: json
+      responses:
+        "200": { description: Downloadable playback history backup }
+
   /api/v1/playback/lastfm:
     get:
       operationId: getLastFMStatus

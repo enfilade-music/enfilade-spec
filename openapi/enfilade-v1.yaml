@@ -133,6 +133,57 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
+  /api/v1/users/me:
+    get:
+      operationId: getMe
+      summary: Get the authenticated user's profile
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      responses: { "200": { description: Authenticated user profile } }
+
+  /api/v1/users:
+    get:
+      operationId: listUsers
+      summary: List all users (admin only)
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: List of users }
+        "403": { description: Admin role required }
+    post:
+      operationId: createUser
+      summary: Create a user account (admin only)
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Created user }
+        "403": { description: Admin role required }
+        "409": { description: Username already exists }
+
+  /api/v1/users/{id}:
+    patch:
+      operationId: updateUserRole
+      summary: Update a user's role (admin only)
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Updated user }
+        "403": { description: Admin role required }
+        "404": { description: User not found }
+        "409": { description: Cannot demote the last remaining admin }
+    delete:
+      operationId: deleteUser
+      summary: Delete a user account (admin only)
+      tags: [auth]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "204": { description: Deleted user }
+        "403": { description: Admin role required }
+        "404": { description: User not found }
+        "409": { description: Cannot delete self or the last remaining admin }
+
   /api/v1/devices:
     get:
       operationId: listDevices
